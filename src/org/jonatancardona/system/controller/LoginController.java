@@ -1,9 +1,11 @@
 package org.jonatancardona.system.controller;
 
+import java.sql.SQLException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import org.jonatancardona.system.service.UserService;
 
 public class LoginController {
 
@@ -16,6 +18,12 @@ public class LoginController {
     @FXML
     private Label lblMensaje;
 
+    private final UserService userService;
+
+    public LoginController() {
+        userService = new UserService();
+    }
+
     @FXML
     private void iniciarSesion() {
 
@@ -23,23 +31,37 @@ public class LoginController {
         String password = txtPassword.getText();
 
         if (usuario.isEmpty() || password.isEmpty()) {
-            lblMensaje.setText("Completa todos los campos.");
+            mostrarMensaje("Completa todos los campos.");
             return;
         }
 
-        // Temporalmente comprobamos las credenciales de prueba.
-        // Después lo conectaremos con MySQL.
-        if (usuario.equals("admin") && password.equals("1234")) {
-            lblMensaje.setText("Inicio de sesión correcto.");
-        } else {
-            lblMensaje.setText("Usuario o contraseña incorrectos.");
+        try {
+
+            boolean accesoPermitido =
+                    userService.login(usuario, password);
+
+            if (accesoPermitido) {
+                mostrarMensaje("Inicio de sesión correcto.");
+            } else {
+                mostrarMensaje("Usuario o contraseña incorrectos.");
+            }
+
+        } catch (SQLException e) {
+
+            mostrarMensaje("No se pudo conectar con la base de datos.");
+            e.printStackTrace();
         }
     }
 
     @FXML
     private void limpiarCampos() {
+
         txtUsuario.clear();
         txtPassword.clear();
         lblMensaje.setText("");
+    }
+
+    private void mostrarMensaje(String mensaje) {
+        lblMensaje.setText(mensaje);
     }
 }
