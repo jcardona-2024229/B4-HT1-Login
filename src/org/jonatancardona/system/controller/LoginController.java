@@ -1,5 +1,9 @@
 package org.jonatancardona.system.controller;
 
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 import java.sql.SQLException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -64,4 +68,25 @@ public class LoginController {
     private void mostrarMensaje(String mensaje) {
         lblMensaje.setText(mensaje);
     }
+    // Agregar dentro de la clase LoginController:
+@FXML
+private void irARegistro() {
+    try {
+        FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/org/jonatancardona/system/view/RegisterView.fxml")
+        );
+
+        Parent root = loader.load();
+        Scene scene = new Scene(root);
+
+        Stage stage = (Stage) txtUsuario.getScene().getWindow();
+        stage.setTitle("Jonatan System - Registro");
+        stage.setScene(scene);
+        stage.show();
+
+    } catch (Exception e) {
+        mostrarMensaje("No se pudo abrir el registro.");
+        e.printStackTrace();
+    }
+}
 }
